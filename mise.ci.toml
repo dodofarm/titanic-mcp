@@ -1,0 +1,29 @@
+# These tasks should only be used by GH actions
+
+[tools]
+python = "3.14"
+uv = "latest"
+pre-commit = "latest"
+
+[tasks.install-ci]
+description = "Install dependencies for CI"
+run = "uv sync --all-extras --dev"
+
+[tasks.pre-commit-ci]
+description = "Run pre-commit hooks (CI only)"
+run = "pre-commit run --all-files"
+
+[tasks.test-ci]
+description = "Run tests with coverage in CI"
+# seilbahn's test matrix always passes the package name (`mise run test-ci titanic-mcp`); bind it here so it is never appended to a command.
+usage = '''
+arg "[package]" help="Package to run tests for (single-package repo: ignored)"
+'''
+run = '''
+if [ ! -d "tests" ]; then
+    echo "No tests directory, skipping"
+    exit 0
+fi
+uv run coverage run -m pytest
+uv run coverage report --fail-under=80
+'''

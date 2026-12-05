@@ -1,0 +1,61 @@
+# titanic-mcp development tasks
+# Uses mise (https://mise.jdx.dev) for task management
+
+[tools]
+python = "3.14"
+uv = "latest"
+pre-commit = "latest"
+node = "24"  # for the MCP Inspector
+
+[tasks.install]
+description = "Install all dependencies"
+run = [
+    "uv sync --all-extras --dev",
+    "pre-commit install",
+]
+
+[tasks.pre-commit]
+description = "Run pre-commit hooks on all files"
+run = "pre-commit run --all-files"
+
+[tasks.lint]
+description = "Show all issues detected by linter"
+run = [
+    "uv run ruff check .",
+    "uv run ruff format . --check",
+]
+
+[tasks.lint-fix]
+description = "Fix all auto-fixable linting issues"
+run = [
+    "uv run ruff check --fix .",
+    "uv run ruff format .",
+]
+
+[tasks.test]
+description = "Run tests with coverage"
+run = '''
+if [ ! -d "tests" ]; then
+    echo "No tests directory, skipping"
+    exit 0
+fi
+uv run coverage run -m pytest
+uv run coverage report --fail-under=80
+'''
+
+[tasks.dev]
+description = "Serve http://localhost:8000/mcp and reload on code changes"
+run = "uv run uvicorn titanic_mcp.server:create_app --factory --reload --port 8000"
+
+[tasks.docker-build]
+description = "Build Docker image locally"
+run = "docker build -t titanic-mcp:dev ."
+
+[tasks.docker-run]
+description = "Build and run the Docker image on http://localhost:8000/mcp"
+depends = ["docker-build"]
+run = "docker run --rm -p 8000:8000 titanic-mcp:dev"
+
+[tasks.inspector]
+description = "Open the MCP Inspector against the local server. Start it first with dev or docker-run"
+run = "npx -y @modelcontextprotocol/inspector@2.18.0 --server-url http://localhost:8000/mcp --transport http --protocol-era auto"

@@ -1,0 +1,9 @@
+#:schema https://raw.githubusercontent.com/Feuerstein-Org/seilbahn/v2/seilbahn.schema.json
+schema-version = 2
+
+[defaults]
+runtime = "python"
+
+[packages.titanic-mcp]
+path = "."
+artifacts.titanic-mcp = { type = "docker", platform = "linux/arm64" }
