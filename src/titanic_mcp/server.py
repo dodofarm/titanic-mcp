@@ -38,6 +38,8 @@ mcp = MCPServer(
         "Call describe_schema first: it explains the tables, how to join them, and what each column means. "
         "Use survival_rate for survival breakdowns and run_query for anything else."
     ),
+    # Nothing ever changes, and a subscriptions/listen stream never closes, Lambda will time out.
+    subscriptions=False,
 )
 
 # The server never changes data, so every tool is read-only and safe to retry.
